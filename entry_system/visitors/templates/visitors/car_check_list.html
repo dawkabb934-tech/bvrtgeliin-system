@@ -1,0 +1,115 @@
+{% extends "visitors/base.html" %}
+{% block title %}Албаны авто машины шалгалт{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+
+    <h3 class="mb-3">Албаны авто машины шалгалтын бүртгэл</h3>
+
+    <a href="{% url 'car_check_add' %}" class="btn btn-primary mb-3">Шинэ бүртгэл нэмэх</a>
+
+    <!-- 🔹 Хайх хэсэг -->
+    <form method="get" class="row mb-3 mt-3">
+        <div class="col-md-4 position-relative">
+            <input type="text" name="q" value="{{ q }}" placeholder="Хайх..." class="form-control" id="searchInput">
+            {% if q %}
+            <span onclick="clearSearch()" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:18px; color:#777;">✕</span>
+            {% endif %}
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Хайх</button>
+        </div>
+         <div class="mt-2">
+            <a href="{% url 'car_check_list' %}" class="btn btn-secondary btn-sm">Цэвэрлэх</a>
+        </div>
+    </form>
+
+    <!-- 🔹 Огноогоор бүлэглэсэн бүртгэл -->
+    {% for group in grouped_data %}
+        <hr>
+        <h4 class="text-primary">{{ group.date }}</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>#</th>
+                    <th>Марк</th>
+                    <th>Улсын дугаар</th>
+                    <th>Алба хаагч</th>
+                    <th>Км (гарах)</th>
+                    <th>Км (орох)</th>
+                    <th>Тэмдэглэл</th>
+                    <th>Үйлдэл</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in group.items %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td>{{ item.car.mark }}</td>
+                    <td>{{ item.car.number }}</td>
+                    <td>{% if item.officer %}
+                        {{ item.officer.rank }}
+                        {{ item.officer.lastname }}
+                        {{ item.officer.firstname }}
+                        {% endif %}</td>
+
+
+                    <td>{{ item.km_in }}</td>
+                    <td>{{ item.km_out }}</td>
+
+                    <!-- Тэмдэглэл хэсэг -->
+                    <td class="text-center">
+                        {% with note=group.daily_notes.first %}
+                            {% if group.date != today %}
+                                {% if request.user.userprofile.role == "boss" %}
+                                    {% if note %}
+                                        <a href="{% url 'daily_note_edit' module='car' date=group.date|date:'Y-m-d' %}" class="text-decoration-none text-dark">
+                                            {{ note.note|truncatechars:50 }}
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'daily_note_edit' module='car' date=group.date|date:'Y-m-d' %}" class="btn btn-sm btn-warning">Тэмдэглэл бичих</a>
+                                    {% endif %}
+                                {% elif request.user.userprofile.role == "staff" %}
+                                    {% if note %}
+                                        <textarea class="form-control mb-2" rows="2" readonly>{{ note.note }}</textarea>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+
+                    <!-- Үйлдэл хэсэг -->
+                    <td class="text-center">
+                        {% if group.date == today %}
+                            {% if request.user.userprofile.role == "staff" %}
+                                <a href="{% url 'car_check_edit' item.id %}" class="btn btn-sm btn-warning">Засах</a>
+                            {% elif request.user.userprofile.role == "boss" %}
+                                <a href="{% url 'car_check_edit' item.id %}" class="btn btn-sm btn-warning">Засах</a>
+                                <form action="{% url 'car_check_delete' item.id %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-danger" onclick="return confirm('Устгах уу?')">Устгах</button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% empty %}
+        <p class="text-muted">Бүртгэл олдсонгүй.</p>
+    {% endfor %}
+</div>
+
+<script>
+function clearSearch() {
+    document.getElementById("searchInput").value = "";
+    document.forms[0].submit();
+}
+</script>
+{% endblock %}

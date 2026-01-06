@@ -1,0 +1,22 @@
+{% extends 'visitors/base.html' %}
+{% block content %}
+
+<h3>Машины мэдээлэл</h3>
+
+<table class="table table-bordered">
+    <tr><th>Марк:</th><td>{{ item.mark }}</td></tr>
+    <tr><th>Улсын дугаар:</th><td>{{ item.number }}</td></tr>
+
+    <tr><th>Ажилд гарсан:</th><td>{{ item.start_datetime }}</td></tr>
+    <tr><th>Ажлаас буусан:</th><td>{{ item.end_datetime }}</td></tr>
+
+    <tr><th>Албан хаагч:</th><td>{{ item.officer_info }}</td></tr>
+
+    <tr><th>Км (орох):</th><td>{{ item.km_in }}</td></tr>
+    <tr><th>Км (гарах):</th><td>{{ item.km_out }}</td></tr>
+
+    <tr><th>Тэмдэглэл:</th><td>{{ item.note }}</td></tr>
+</table>
+<a href="{% url 'car_check_list' %}" class="btn btn-secondary">Буцах</a>
+
+{% endblock %}

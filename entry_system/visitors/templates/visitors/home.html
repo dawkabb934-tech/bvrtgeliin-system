@@ -1,0 +1,33 @@
+{% extends "visitors/base.html" %}
+
+{% block content %}
+<div class="container text-center mt-5">
+
+    <h2 class="mb-4">Үйлдлээ сонгоно уу</h2>
+
+    <div class="d-grid gap-3 col-md-6 mx-auto">
+ <!-- 1. Зочин бүртгэл -->
+        <a href="{% url 'list_visitors' %}"
+           class="btn btn-primary btn-lg"
+           style="margin: 10px;">
+            Алба хаагчтай уулзах гэж ирсэн иргэний бүртгэл
+        </a>
+
+        <!-- 2. Машин шалгалтын бүртгэл -->
+        <a href="{% url 'car_check_list' %}"
+           class="btn btn-secondary btn-lg">
+            2. Албаны автомашин ажилд гарахад шалгасан тэмдэглэл
+        </a>
+
+        <!-- 3. Алба хаагч хөдөлгөөний бүртгэл -->
+        <a href="{% url 'officer_movement' %}"
+           class="btn btn-success btn-lg">
+            3. Гадуур ажилласан алба хаагчдын бүртгэл
+        </a>
+    </div>
+
+    <hr class="my-4">
+
+    <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+</div>
+{% endblock %}

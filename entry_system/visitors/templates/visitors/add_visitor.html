@@ -1,0 +1,110 @@
+{% extends "visitors/base.html" %}
+{% block title %}Зочин нэмэх{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+
+        <div class="btn btn-dark text-white">
+            <h4 class="mb-0">Зочин нэмэх</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <!-- Иргэний нэр -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Иргэний нэр</label>
+                        {{ form.name }}
+                    </div>
+
+                    <!-- Регистр -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Регистрийн дугаар</label>
+                        {{ form.register }}
+                    </div>
+
+                    <!-- Утас -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Утас</label>
+                        {{ form.phone }}
+                    </div>
+
+                    <!-- Зорилго -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Зорилго</label>
+                        {{ form.purpose }}
+                    </div>
+
+                    <!-- ===== Алба хаагч autocomplete ===== -->
+                    <div class="col-md-12 position-relative">
+                        <label class="form-label fw-bold">
+                            Алба хаагч (хайх)
+                        </label>
+
+                        <input type="text"
+                               id="officer-search"
+                               class="form-control"
+                               placeholder="Нэр бичиж хайна уу...">
+
+                        {{ form.officer_info }}
+
+                        <ul id="officer-suggestions"
+                            class="list-group position-absolute w-100"
+                            style="z-index:1000;">
+                        </ul>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{% url 'list_visitors' %}" class="btn btn-secondary">
+                        Буцах
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">
+                        Хадгалах
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const officerSearch = document.getElementById("officer-search");
+const officerInfoField = document.getElementById("id_officer_info");
+const list = document.getElementById("officer-suggestions");
+
+officerSearch.addEventListener("input", () => {
+    const q = officerSearch.value;
+    if (q.length < 1) {
+        list.innerHTML = "";
+        return;
+    }
+
+    fetch(`/visitors/api/officers/?q=${q}`)
+        .then(res => res.json())
+        .then(data => {
+            list.innerHTML = "";
+
+            data.forEach(o => {
+                const li = document.createElement("li");
+                li.className = "list-group-item list-group-item-action";
+                li.textContent = o.label;
+
+                li.onclick = () => {
+                    officerSearch.value = o.label;
+                    officerInfoField.value = o.label; // string хадгална
+                    list.innerHTML = "";
+                };
+
+                list.appendChild(li);
+            });
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "visitors/base.html" %}
+{% block title %}Гадуур ажилласан алба хаагчид{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Гадуур ажилласан алба хаагчдын бүртгэл</h3>
+<a href="{% url 'officer_movement_add' %}" class="btn btn-primary mb-3">Шинэ бүртгэл нэмэх</a>
+
+<form method="GET" class="row mb-3 mt-3">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="Нэрээр хайх" value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Хайх</button>
+    </div>
+    <div class="mt-2">
+        <a href="{% url 'officer_movement_list' %}" class="btn btn-secondary btn-sm">Цэвэрлэх</a>
+    </div>
+</form>
+
+{% for group in grouped_data %}
+<hr>
+<h4 class="text-primary">{{ group.date }}</h4>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>Цол</th>
+            <th>Овог</th>
+            <th>Нэр</th>
+            <th>Албан тушаал</th>
+            <th>Зорилго</th>
+            <th>Гарсан</th>
+            <th>Ирсэн</th>
+            <th>Тэмдэглэл</th>
+            <th>Үйлдэл</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in group.items %}
+        <tr>
+            <td>{{ item.officer.rank }}</td>
+            <td>{{ item.officer.lastname }}</td>
+            <td>{{ item.officer.firstname }}</td>
+            <td>{{ item.officer.position }}</td>
+            <td>{{ item.purpose }}</td>
+            <td>{{ item.time_out }}</td>
+            <td>{{ item.time_in|default:"—" }}</td>
+           <td class="text-center">
+    <!-- Тэмдэглэл хэсэг үйлдэлээс өмнө -->
+    {% with note=group.daily_notes.first %}
+        {% if group.date != today %}
+            {% if request.user.userprofile.role == "boss" %}
+                <!-- Өмнөх өдрийн тэмдэглэл бичих/засах -->
+                {% if note %}
+                    <a href="{% url 'daily_note_edit' module='officer' date=group.date %}" class="text-decoration-none text-dark">
+                        {{ note.note|truncatechars:50 }}
+                    </a>
+                {% else %}
+                    <a href="{% url 'daily_note_edit' module='officer' date=group.date %}" class="btn btn-sm btn-warning">Тэмдэглэл бичих</a>
+                {% endif %}
+            {% elif request.user.userprofile.role == "staff" %}
+                <!-- Ажилтан: өмнөх өдрийн тэмдэглэл харах -->
+                {% if note %}
+                    <textarea class="form-control mb-2" rows="2" readonly>{{ note.note }}</textarea>
+                {% endif %}
+            {% endif %}
+        {% else %}
+            <!-- Өнөөдрийн тэмдэглэл хоосон -->
+            <span class="text-muted">—</span>
+        {% endif %}
+    {% endwith %}
+</td>
+
+<td class="text-center">
+    <!-- Үйлдэл хэсэг -->
+    {% if group.date == today %}
+        {% if request.user.userprofile.role == "staff" %}
+            <a href="{% url 'officer_movement_edit' item.id %}" class="btn btn-sm btn-warning">Засах</a>
+        {% elif request.user.userprofile.role == "boss" %}
+            <a href="{% url 'officer_movement_edit' item.id %}" class="btn btn-sm btn-warning">Засах</a>
+            <a href="{% url 'officer_movement_delete' item.id %}" class="btn btn-sm btn-danger">Устгах</a>
+        {% endif %}
+    {% else %}
+        <!-- Өмнөх өдрийн үйлдэл хоосон -->
+        <span class="text-muted">—</span>
+    {% endif %}
+</td>
+
+
+
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% empty %}
+<p class="text-muted">Бүртгэл олдсонгүй.</p>
+{% endfor %}
+{% endblock %}

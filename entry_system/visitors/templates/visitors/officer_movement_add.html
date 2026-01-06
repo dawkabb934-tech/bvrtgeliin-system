@@ -1,0 +1,95 @@
+{% extends "visitors/base.html" %}
+{% block title %}Гадуур ажилласан алба хаагч — Шинэ бүртгэл{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="btn btn-dark text-white">
+            <h4 class="mb-0">Шинэ бүртгэл нэмэх</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- Алба хаагч хайх -->
+                    <div class="col-md-6 position-relative">
+                        <label class="form-label fw-bold">Алба хаагч (хайх)</label>
+                        <input type="text" id="officer-search" class="form-control" placeholder="Нэр бичиж хайна уу...">
+                        <input type="hidden" name="officer" id="officer-id">
+                        <ul id="officer-suggestions" class="list-group position-absolute w-100" style="z-index:1000;"></ul>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Зорилго</label>
+                        <input type="text" name="purpose" class="form-control" placeholder="Ямар ажлаар гарсан?" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Огноо</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Гарсан цаг</label>
+                        <input type="time" name="time_out" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Ирсэн цаг</label>
+                        <input type="time" name="time_in" class="form-control">
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{% url 'officer_movement_list' %}" class="btn btn-secondary">Буцах</a>
+                    <button type="submit" class="btn btn-success px-4">Хадгалах</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const searchInput = document.getElementById("officer-search");
+const officerIdField = document.getElementById("officer-id");
+
+searchInput.addEventListener("input", () => {
+    const q = searchInput.value;
+    if (!q) {
+        document.getElementById("officer-suggestions").innerHTML = "";
+        return;
+    }
+
+    fetch(`/visitors/api/officers/?q=${q}`)
+        .then(res => res.json())
+        .then(data => {
+            const list = document.getElementById("officer-suggestions");
+            list.innerHTML = "";
+
+            data.forEach(o => {
+                const li = document.createElement("li");
+                li.className = "list-group-item list-group-item-action";
+                li.textContent = o.label;
+
+                li.onclick = () => {
+                    officerIdField.value = o.id;
+                    searchInput.value = o.label;
+                    list.innerHTML = "";
+                };
+
+                list.appendChild(li);
+            });
+        });
+});
+</script>
+{% endblock %}

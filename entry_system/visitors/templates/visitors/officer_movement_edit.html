@@ -1,0 +1,133 @@
+{% extends "visitors/base.html" %}
+
+{% block title %}Гадуур ажилласан алба хаагч — Засвар{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card shadow-lg border-0">
+        <div class="btn btn-dark text-white">
+            <h4 class="mb-0">Бүртгэл засварлах</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- Алба хаагч хайх -->
+                    <div class="col-md-4 position-relative">
+                        <label class="form-label fw-bold">Алба хаагч (хайх)</label>
+                        <input type="text" id="officer-search" class="form-control" placeholder="Нэр бичиж хайна уу..."
+                               value="{% if form.instance.officer %}{{ form.instance.officer.get_full_name }}{% endif %}">
+                        <input type="hidden" name="officer" id="officer-id"
+                               value="{% if form.instance.officer %}{{ form.instance.officer.id }}{% endif %}">
+                        <ul id="officer-suggestions" class="list-group position-absolute w-100" style="z-index:1000;"></ul>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Цол</label>
+                        <input type="text" name="rank" id="rank" class="form-control"
+                               value="{{ form.instance.rank }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Овог</label>
+                        <input type="text" name="lastname" id="lastname" class="form-control"
+                               value="{{ form.instance.lastname }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Нэр</label>
+                        <input type="text" name="firstname" id="firstname" class="form-control"
+                               value="{{ form.instance.firstname }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Албан тушаал</label>
+                        <input type="text" name="position" id="position" class="form-control"
+                               value="{{ form.instance.position }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Зорилго</label>
+                        <input type="text" name="purpose" class="form-control"
+                               value="{{ form.instance.purpose }}" placeholder="Ямар ажлаар гарсан?">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Огноо</label>
+                        <input type="date" name="date" class="form-control"
+                               value="{{ form.instance.date|date:'Y-m-d' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Гарсан цаг</label>
+                        <input type="time" name="time_out" class="form-control"
+                               value="{{ form.instance.time_out|time:'H:i' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Ирсэн цаг</label>
+                        <input type="time" name="time_in" class="form-control"
+                               value="{{ form.instance.time_in|time:'H:i' }}">
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{% url 'officer_movement_list' %}" class="btn btn-secondary">Буцах</a>
+                    <button type="submit" class="btn btn-success px-4">Хадгалах</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+const searchInput = document.getElementById("officer-search");
+const list = document.getElementById("officer-suggestions");
+
+searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim();
+    if (q.length < 1) {
+        list.innerHTML = "";
+        return;
+    }
+
+    fetch("/visitors/api/officers/?q=" + encodeURIComponent(q))
+        .then(res => res.json())
+        .then(data => {
+            list.innerHTML = "";
+
+            data.forEach(item => {
+                const li = document.createElement("li");
+                li.className = "list-group-item list-group-item-action";
+                li.textContent = item.label;
+
+                li.onclick = () => {
+                    document.getElementById("rank").value = item.rank;
+                    document.getElementById("lastname").value = item.lastname;
+                    document.getElementById("firstname").value = item.firstname;
+                    document.getElementById("position").value = item.position;
+                    document.getElementById("officer-id").value = item.id; // ID дамжуулж байна
+                    searchInput.value = item.label;
+                    list.innerHTML = "";
+                };
+
+                list.appendChild(li);
+            });
+        });
+});
+</script>
+
+{% endblock %}

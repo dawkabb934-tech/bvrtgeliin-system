@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нэвтрэх</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            height: 100vh;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <div class="bg-white shadow-2xl rounded-2xl p-10 w-full max-w-md">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">
+            Нэвтрэх
+        </h2>
+
+        {% if form.errors %}
+            <div class="bg-red-100 text-red-700 px-4 py-2 rounded mb-4">
+                Нэвтрэх нэр эсвэл нууц үг буруу байна.
+            </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block mb-1 text-gray-700 font-semibold">Нэвтрэх нэр</label>
+                <input type="text" name="username" required
+                       class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+                <label class="block mb-1 text-gray-700 font-semibold">Нууц үг</label>
+                <input type="password" name="password" required
+                       class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 text-white py-2 rounded-lg text-lg font-semibold hover:bg-blue-700 duration-200">
+                Нэвтрэх
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-gray-600 mt-4">
+            Нууц үг мартсан? <a href="#" class="text-blue-600 hover:underline">Сэргээх</a>
+        </p>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+</head>
+<body>
+
+<h2>Бүртгэл үүсгэх</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Бүртгүүлэх</button>
+</form>
+
+<a href="{% url 'login' %}">Нэвтрэх</a>
+
+</body>
+</html>

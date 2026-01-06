@@ -1,0 +1,62 @@
+{% extends "visitors/base.html" %}
+{% block title %}Албан хаагчийн хөдөлгөөний дэлгэрэнгүй{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">Албан хаагчийн хөдөлгөөний дэлгэрэнгүй</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <table class="table table-bordered">
+                <tr>
+                    <th width="30%">Албан хаагч:</th>
+                    <td>{{ item.rank }} {{ item.lastname }} {{ item.firstname }}</td>
+                </tr>
+
+                <tr>
+                    <th>Огноо:</th>
+                    <td>{{ item.date }}</td>
+                </tr>
+
+                <tr>
+                    <th>Гарсан цаг:</th>
+                    <td>{{ item.time_out }}</td>
+                </tr>
+
+                <tr>
+                    <th>Ирсэн цаг:</th>
+                    <td>
+                        {% if item.time_in %}
+                            {{ item.time_in }}
+                        {% else %}
+                            <span class="text-muted">Ирээгүй</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Албан тушаал:</th>
+                    <td>{{ item.position }}</td>
+                </tr>
+
+                <tr>
+                    <th>Ажлын зорилго:</th>
+                    <td>{{ item.purpose }}</td>
+                </tr>
+
+            </table>
+
+            <div class="mt-3">
+                <a href="{% url 'officer_movement_list' %}" class="btn btn-secondary">
+                    Буцах
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

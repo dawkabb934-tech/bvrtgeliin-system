@@ -1,0 +1,142 @@
+{% extends "visitors/base.html" %}
+{% block title %}Иргэдийн бүртгэл{% endblock %}
+{% block content %}
+
+<h3 class="mb-3">Алба хаагчтай уулзахаар ирсэн иргэдийн бүртгэл</h3>
+
+<a href="{% url 'add_visitor' %}" class="btn btn-primary mb-3">
+    Шинэ бүртгэл нэмэх
+</a>
+
+<form method="GET" class="row mb-3 mt-3">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control"
+               placeholder="Нэр, утас, зорилгоор хайх"
+               value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Хайх</button>
+    </div>
+    <div class="mt-2">
+        <a href="{% url 'list_visitors' %}" class="btn btn-secondary btn-sm">
+            Цэвэрлэх
+        </a>
+    </div>
+</form>
+
+{% for group in grouped_data %}
+<hr>
+<h4 class="text-primary">{{ group.date }}</h4>
+
+<table class="table table-bordered table-striped align-middle">
+<thead class="table-dark text-center">
+<tr>
+    <th>№</th>
+    <th>Нэр</th>
+    <th>Утас</th>
+    <th>Зорилго</th>
+    <th>Уулзсан алба хаагч</th>
+    <th>Цаг</th>
+    <th>Тэмдэглэл</th>
+    <th>Үйлдэл</th>
+</tr>
+</thead>
+
+<tbody>
+{% for v in group.items %}
+<tr>
+    <td class="text-center">{{ forloop.counter }}</td>
+
+    <td>
+        <a href="{% url 'visitor_detail' v.id %}">
+            {{ v.name }}
+        </a>
+    </td>
+
+    <td>{{ v.phone }}</td>
+    <td>{{ v.purpose }}</td>
+
+    <!-- Алба хаагч -->
+    <td>
+        {{ v.officer_info|default:"—" }}
+    </td>
+
+    <td class="text-center">
+        {{ v.created_at|date:"H:i" }}
+    </td>
+
+    <!-- ===== ТЭМДЭГЛЭЛ ===== -->
+    <td class="text-center">
+
+        {% if group.date == today %}
+            <span class="text-muted">—</span>
+        {% else %}
+
+            {% with note=group.daily_notes.first %}
+                {% if request.user.userprofile.role == "staff" %}
+                    {% if note %}
+                        <span class="text-success fw-bold">
+                            {{ note.note|truncatechars:30 }}
+                        </span>
+                    {% else %}
+                        <span class="text-muted">—</span>
+                    {% endif %}
+
+                {% elif request.user.userprofile.role == "boss" %}
+                    {% if note %}
+                        <a href="{% url 'daily_note_edit' module='visitor' date=group.date %}"
+                           class="text-decoration-none text-dark">
+                            {{ note.note|truncatechars:30 }}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'daily_note_edit' module='visitor' date=group.date %}">
+                            Тэмдэглэл
+                        </a>
+                    {% endif %}
+                {% endif %}
+            {% endwith %}
+
+        {% endif %}
+
+    </td>
+
+    <!-- ===== ҮЙЛДЭЛ ===== -->
+    <td class="text-center">
+
+        {% if group.date == today %}
+
+            {% if request.user.userprofile.role == "staff" %}
+                <a href="{% url 'edit_visitor' v.id %}"
+                   class="btn btn-sm btn-warning">Засах</a>
+
+            {% elif request.user.userprofile.role == "boss" %}
+                <a href="{% url 'edit_visitor' v.id %}"
+                   class="btn btn-sm btn-warning">Засах</a>
+                <a href="{% url 'delete_visitor' v.id %}"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('Устгах уу?');">
+                   Устгах
+                </a>
+            {% endif %}
+
+        {% else %}
+            <span class="text-muted">—</span>
+        {% endif %}
+
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+{% empty %}
+<p class="text-muted">Бүртгэл олдсонгүй.</p>
+{% endfor %}
+
+{% endblock %}

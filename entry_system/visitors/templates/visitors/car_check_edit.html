@@ -1,0 +1,63 @@
+{% extends "visitors/base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+
+<div class="container mt-4">
+<div class="card">
+<div class="card-header bg-dark text-white">
+<h4>{% if mode == "add" %}Шинэ бүртгэл{% else %}Бүртгэл засах{% endif %}</h4>
+</div>
+
+<div class="card-body">
+<form method="post">
+{% csrf_token %}
+
+<!-- Машины марк -->
+<div class="mb-3 position-relative">
+<label>Марк</label>
+<input type="text" id="mark-input" name="car_mark"
+       value="{{ item.car.mark|default:'' }}"
+       class="form-control" autocomplete="off">
+<div id="mark-results" class="list-group position-absolute w-100"></div>
+</div>
+
+<!-- Улсын дугаар -->
+<div class="mb-3">
+<label>Улсын дугаар</label>
+<input type="text" id="number-input" name="car_number"
+       value="{{ item.car.number|default:'' }}"
+       class="form-control" readonly>
+</div>
+
+<!-- Алба хаагч -->
+<div class="mb-3 position-relative">
+<label>Алба хаагч</label>
+<input type="text" id="officer-input"
+       value="{% if item.officer %}{{ item.officer.rank }} {{ item.officer.lastname }} {{ item.officer.firstname }}{% endif %}"
+       class="form-control" autocomplete="off">
+<input type="hidden" name="officer" id="officer-id"
+       value="{{ item.officer.id|default:'' }}">
+<div id="officer-results" class="list-group position-absolute w-100"></div>
+</div>
+
+{{ form.km_in|add_class:"form-control mb-2" }}
+{{ form.km_out|add_class:"form-control mb-2" }}
+{{ form.start_datetime|add_class:"form-control mb-2" }}
+{{ form.end_datetime|add_class:"form-control mb-2" }}
+{{ form.note|add_class:"form-control mb-2" }}
+
+<button class="btn btn-success">Хадгалах</button>
+</form>
+</div>
+</div>
+</div>
+
+<script>
+// MARK AUTOCOMPLETE
+fetch(`/api/marks/?q=${q}`)
+
+// OFFICER AUTOCOMPLETE
+fetch(`/api/officers/?q=${q}`)
+</script>
+
+{% endblock %}

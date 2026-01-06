@@ -1,0 +1,143 @@
+{% extends "visitors/base.html" %}
+{% block title %}Албаны авто машины шалгалт — Шинэ бүртгэл{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="btn btn-dark text-white">
+            <h4 class="mb-0">Шинэ бүртгэл нэмэх</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- Алба хаагч -->
+                    <div class="col-md-6 position-relative">
+                        <label class="form-label fw-bold">Алба хаагч (хайх)</label>
+                        <input type="text" id="officer-search" class="form-control">
+                        <input type="hidden" name="officer" id="officer-id">
+                        <ul id="officer-suggestions" class="list-group position-absolute w-100"></ul>
+                    </div>
+
+                    <!-- Машины марк -->
+                    <div class="col-md-3 position-relative">
+                        <label class="form-label fw-bold">Марк</label>
+                        <input type="text" id="car-mark-search" name="car_mark" class="form-control" required>
+                        <ul id="car-mark-suggestions" class="list-group position-absolute w-100"></ul>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Улсын дугаар</label>
+                        <input type="text" name="car_number" id="car-number" class="form-control" required>
+                    </div>
+
+                    <!-- ===== ХУГАЦАА ===== -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Огноо</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Гарсан цаг</label>
+                        <input type="time" name="time_out" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Ирсэн цаг</label>
+                        <input type="time" name="time_in" class="form-control">
+                    </div>
+
+                    <!-- ===== KM ===== -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Км (гарах)</label>
+                        <input type="number" name="km_in" id="km-in" class="form-control" value="0">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Км (орох)</label>
+                        <input type="number" name="km_out" class="form-control" value="0">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Тэмдэглэл</label>
+                        <textarea name="note" rows="3" class="form-control"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{% url 'car_check_list' %}" class="btn btn-secondary">Буцах</a>
+                    <button type="submit" class="btn btn-success px-4">Хадгалах</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== Officer autocomplete =====
+const officerSearch = document.getElementById("officer-search");
+const officerId = document.getElementById("officer-id");
+const officerList = document.getElementById("officer-suggestions");
+
+officerSearch.addEventListener("input", () => {
+    fetch(`/visitors/api/officers/?q=${officerSearch.value}`)
+        .then(res => res.json())
+        .then(data => {
+            officerList.innerHTML = "";
+            data.forEach(o => {
+                const li = document.createElement("li");
+                li.className = "list-group-item list-group-item-action";
+                li.textContent = o.label;
+                li.onclick = () => {
+                    officerSearch.value = o.label;
+                    officerId.value = o.id;
+                    officerList.innerHTML = "";
+                };
+                officerList.appendChild(li);
+            });
+        });
+});
+
+// ===== Car mark autocomplete =====
+const markInput = document.getElementById("car-mark-search");
+const markList = document.getElementById("car-mark-suggestions");
+
+markInput.addEventListener("input", () => {
+    fetch(`/visitors/api/marks/?q=${markInput.value}`)
+        .then(res => res.json())
+        .then(data => {
+            markList.innerHTML = "";
+            data.forEach(c => {
+                const li = document.createElement("li");
+                li.className = "list-group-item list-group-item-action";
+                li.textContent = `${c.mark} (${c.number})`;
+                li.onclick = () => {
+                    markInput.value = c.mark;
+                    document.getElementById("car-number").value = c.number;
+                    markList.innerHTML = "";
+                    fetchLastKm(c.number);
+                };
+                markList.appendChild(li);
+            });
+        });
+});
+
+// ===== Last KM =====
+function fetchLastKm(number) {
+    fetch(`/visitors/api/last-km/?number=${number}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("km-in").value = data.last_km || 0;
+        });
+}
+</script>
+{% endblock %}

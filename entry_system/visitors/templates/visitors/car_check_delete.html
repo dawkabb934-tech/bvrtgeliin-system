@@ -1,0 +1,16 @@
+{% extends 'visitors/base.html' %}
+{% block content %}
+
+<h3>Машины бүртгэл устгах</h3>
+
+<p>Та дараах бүртгэлийг устгахдаа итгэлтэй байна уу?</p>
+
+<p><strong>{{ item.mark }} - {{ item.number }}</strong></p>
+
+<form method="POST">
+    {% csrf_token %}
+    <button class="btn btn-danger">Устгах</button>
+    <a href="{% url 'car_check_list' %}" class="btn btn-secondary">Буцах</a>
+</form>
+
+{% endblock %}

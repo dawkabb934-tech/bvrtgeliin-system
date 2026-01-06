@@ -1,0 +1,78 @@
+{% extends "visitors/base.html" %}
+{% block title %}Өдрийн тэмдэглэл{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <!-- 📝 Card -->
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- Header -->
+                <div class="card-header bg-gradient text-white text-center py-4 rounded-top-4"
+                     style="background: linear-gradient(135deg, #0d6efd, #0b5ed7);">
+                    <h4 class="mb-1">📝 Өдрийн тэмдэглэл</h4>
+                    <div class="small opacity-75">
+                        {{ date }}
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- Info -->
+                    <div class="alert alert-info d-flex align-items-center mb-4 rounded-3 shadow-sm">
+                        <span style="font-size: 24px;" class="me-3">ℹ️</span>
+                        <div>
+                            <strong>Анхаар:</strong><br>
+                            Энэ тэмдэглэл нь тухайн өдрийн бүх бүртгэл дээр харагдана.
+                        </div>
+                    </div>
+
+                    <!-- Form -->
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <label class="form-label fw-bold mb-2">
+                            🖊 Тэмдэглэл бичих
+                        </label>
+
+                        <textarea name="note"
+                                  rows="8"
+                                  class="form-control form-control-lg shadow-sm rounded-3 p-3"
+                                  style="resize:none;"
+                                  placeholder="Энд өдрийн тэмдэглэлээ бичнэ үү...">{{ note.note }}</textarea>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-3 mt-4">
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg flex-fill shadow rounded-3">
+                                💾 Хадгалах
+                            </button>
+
+                            <a href="{{ request.META.HTTP_REFERER }}"
+                               class="btn btn-outline-secondary btn-lg flex-fill rounded-3">
+                                ↩ Буцах
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="card-footer text-center small text-muted py-3">
+                    ✍ Бичиж буй дарга:
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

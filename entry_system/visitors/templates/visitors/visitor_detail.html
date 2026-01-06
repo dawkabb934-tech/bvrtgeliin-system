@@ -1,0 +1,15 @@
+{% extends "visitors/base.html" %}
+
+{% block content %}
+<h2>Зочны дэлгэрэнгүй</h2>
+
+<p><strong>Нэр:</strong> {{ visitor.name }}</p>
+<p><strong>Утас:</strong> {{ visitor.phone }}</p>
+<p><strong>Регистр:</strong> {{ visitor.register }}</p>
+<p><strong>Зорилго:</strong> {{ visitor.purpose }}</p>
+<p><strong>Ирсэн өдөр:</strong> {{ visitor.created_at|date:"Y-m-d" }}</p>
+<p><strong>Ирсэн цаг:</strong> {{ visitor.created_at|time:"H:i" }}</p>
+<p><strong>Алба хаагчийн нэр, цол, албан тушаал:</strong> {{ visitor.officer_info }}</p>
+
+<a href="{% url 'list_visitors' %}" class="btn btn-secondary">Буцах</a>
+{% endblock %}
